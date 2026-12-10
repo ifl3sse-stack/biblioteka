@@ -15,7 +15,7 @@ SECRET_KEY = os.getenv(
     "clave-temporal-solo-para-desarrollo"
 )
 
-DEBUG = os.getenv("DEBUG", "False").lower() == "true"
+DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 
 ALLOWED_HOSTS = [
     "localhost",
@@ -48,7 +48,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -61,6 +61,9 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "config.wsgi.application"
+
+
+# CONEXIÓN A BASE DE DATOS
 
 if os.getenv("TIDB_HOST"):
     DATABASES = {
@@ -78,13 +81,14 @@ if os.getenv("TIDB_HOST"):
             },
         }
     }
+
 else:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",
             "NAME": "biblioteca",
             "USER": "root",
-            "PASSWORD": os.getenv("LOCAL_DB_PASSWORD", ""),
+            "PASSWORD": "admin",
             "HOST": "127.0.0.1",
             "PORT": "3306",
             "OPTIONS": {
@@ -93,6 +97,7 @@ else:
             },
         }
     }
+
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -110,18 +115,35 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = "es-mx"
+
 TIME_ZONE = "America/Cancun"
+
 USE_I18N = True
+
 USE_TZ = True
 
+
+# ARCHIVOS ESTÁTICOS
+
 STATIC_URL = "/static/"
+
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+
+# IMÁGENES Y ARCHIVOS SUBIDOS
+
 MEDIA_URL = "/media/"
+
 MEDIA_ROOT = BASE_DIR / "media"
 
+
+# INICIO DE SESIÓN
+
 LOGIN_URL = "/login/"
+
 LOGIN_REDIRECT_URL = "/ejemplares/"
+
 LOGOUT_REDIRECT_URL = "/login/"
+
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

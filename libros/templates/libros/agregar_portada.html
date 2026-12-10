@@ -3,86 +3,116 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Agregar portada</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial;
+            font-family: Arial, sans-serif;
             background: #eef2f7;
             padding: 30px;
+            margin: 0;
         }
 
         .contenedor {
             background: white;
             max-width: 500px;
-            margin: auto;
+            margin: 40px auto;
             padding: 30px;
             border-radius: 12px;
             text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
         }
 
         h1 {
-            color: #60d26f;
+            color: #60b978;
         }
 
-        img {
+        h2 {
+            color: #333;
+            font-size: 20px;
+        }
+
+        .portada {
             width: 150px;
+            max-height: 220px;
+            object-fit: cover;
             border-radius: 8px;
             margin: 15px;
         }
 
         input {
-            margin: 15px;
+            display: block;
+            width: 100%;
+            margin: 20px auto;
+            padding: 10px;
         }
 
-        button, a {
+        button, .volver {
+            display: inline-block;
             background: #68bf7f;
             color: white;
-            padding: 10px 15px;
+            padding: 11px 18px;
             border: none;
-            border-radius: 5px;
+            border-radius: 6px;
             text-decoration: none;
             cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover, .volver:hover {
+            background: #4da967;
+        }
+
+        .volver {
+            margin-top: 20px;
         }
     </style>
 </head>
 
 <body>
 
-<div class="contenedor">
+    <div class="contenedor">
 
-    <h1>Agregar portada</h1>
+        <h1>Agregar portada</h1>
 
-    <h2>{{ libro.titulo }}</h2>
+        <h2>{{ libro.titulo }}</h2>
 
-    {% if libro.portada %}
-        <p>Portada actual:</p>
-        <img src="{{ libro.portada.url }}" alt="Portada del libro">
-    {% else %}
-        <p>Este libro todavía no tiene portada.</p>
-    {% endif %}
+        {% if libro.portada %}
+            <p>Portada actual:</p>
+            <img
+                class="portada"
+                src="{{ libro.portada.url }}"
+                alt="Portada del libro"
+            >
+        {% else %}
+            <p>Este libro todavía no tiene portada.</p>
+        {% endif %}
 
-    <form method="POST" enctype="multipart/form-data">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
 
-        {% csrf_token %}
+            <p>Selecciona una imagen:</p>
 
-        <p>Selecciona una imagen:</p>
+            <input
+                type="file"
+                name="imagen"
+                accept="image/*"
+                required
+            >
 
-        <input type="file" name="portada" accept="image/*" required>
+            <button type="submit">Guardar portada</button>
+        </form>
 
-        <br><br>
+        <a class="volver" href="{% url 'lista_libros' %}">
+            Volver a la biblioteca
+        </a>
 
-        <button type="submit">Guardar portada</button>
-
-    </form>
-
-    <br><br>
-
-    <a href="{% url 'lista_libros' %}">
-        Volver a la biblioteca
-    </a>
-
-</div>
+    </div>
 
 </body>
 </html>

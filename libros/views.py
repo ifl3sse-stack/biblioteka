@@ -512,13 +512,17 @@ def eliminar_usuario(request, pk):
     return redirect('lista_usuarios')
 
 
+# AGREGAR O ACTUALIZAR PORTADA
 @login_required
 @administrador_requerido
 def agregar_portada(request, codigo):
     libro = get_object_or_404(Libro, codigo=codigo)
 
     if request.method == 'POST':
-        imagen = request.FILES.get('imagen')
+        imagen = (
+            request.FILES.get('imagen')
+            or request.FILES.get('portada')
+        )
 
         if imagen:
             PortadaLibro.objects.update_or_create(
@@ -529,9 +533,15 @@ def agregar_portada(request, codigo):
             libro.fecha_edicion = timezone.localdate()
             libro.save()
 
-            messages.success(request, 'Portada actualizada.')
+            messages.success(
+                request,
+                'Portada guardada correctamente.'
+            )
         else:
-            messages.error(request, 'Selecciona una imagen.')
+            messages.error(
+                request,
+                'No se recibió ninguna imagen.'
+            )
 
     return redirect('lista_libros')
 
