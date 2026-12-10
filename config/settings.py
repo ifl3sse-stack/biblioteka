@@ -5,18 +5,18 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Cargar variables del archivo .env local
+# Cargar variables del archivo .env
 load_dotenv(BASE_DIR / ".env")
 
 
 # CONFIGURACIÓN GENERAL
 
-SECRET_KEY = os.getenv(
-    'DJANGO_SECRET_KEY',
-    'clave-temporal-solo-para-desarrollo'
-)
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 
-DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
+if not SECRET_KEY:
+    SECRET_KEY = 'clave-temporal-solo-para-desarrollo'
+
+DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 
 ALLOWED_HOSTS = [
     'localhost',
@@ -51,7 +51,7 @@ MIDDLEWARE = [
 ]
 
 
-# CONFIGURACIÓN DE URLS
+# URLS
 
 ROOT_URLCONF = 'config.urls'
 
@@ -88,9 +88,7 @@ if os.getenv('TIDB_HOST'):
             'OPTIONS': {
                 'charset': 'utf8mb4',
                 'ssl': {
-                    'ca': str(
-                        BASE_DIR / 'certs' / 'isrgrootx1.pem'
-                    ),
+                    'ca': str(BASE_DIR / 'certs' / 'isrgrootx1.pem'),
                 },
             },
         }
@@ -135,34 +133,28 @@ AUTH_PASSWORD_VALIDATORS = [
 # IDIOMA Y HORARIO
 
 LANGUAGE_CODE = 'es-mx'
-
 TIME_ZONE = 'America/Cancun'
 
 USE_I18N = True
-
 USE_TZ = True
 
 
 # ARCHIVOS ESTÁTICOS
 
 STATIC_URL = '/static/'
-
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # ARCHIVOS MULTIMEDIA
 
 MEDIA_URL = '/media/'
-
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # CONFIGURACIÓN DE USUARIOS
 
 LOGIN_URL = '/login/'
-
 LOGIN_REDIRECT_URL = '/ejemplares/'
-
 LOGOUT_REDIRECT_URL = '/login/'
 
 
