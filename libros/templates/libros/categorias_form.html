@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Categoría</title>
+    <style>
+        body {
+            background: #fffaf5;
+            font-family: Arial;
+            padding: 30px;
+            color: #493c43;
+        }
+
+        .caja {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+        }
+
+        h1 { color: #754d60; }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #e4cbd5;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        button, a {
+            display: inline-block;
+            padding: 11px 15px;
+            border: none;
+            border-radius: 8px;
+            margin-top: 18px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button { background: #d99bb2; color: white; }
+        a { background: #f1c75b; color: #493c43; }
+    </style>
+</head>
+
+<body>
+<div class="caja">
+    <h1>{% if editar %}Editar categoría{% else %}Nueva categoría{% endif %}</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ formulario.as_p }}
+
+        <button type="submit">Guardar</button>
+        <a href="{% url 'lista_categorias' %}">Cancelar</a>
+    </form>
+</div>
+</body>
+</html>

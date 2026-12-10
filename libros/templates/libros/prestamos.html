@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Préstamos - Biblioteca</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #fffaf5;
+            color: #493c43;
+        }
+
+        .contenedor {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #754d60;
+        }
+
+        .descripcion {
+            color: #806d76;
+            margin-bottom: 20px;
+        }
+
+        a, button {
+            display: inline-block;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .volver {
+            background: #f1c75b;
+            color: #493c43;
+        }
+
+        .agregar {
+            background: #d99bb2;
+            color: white;
+            margin-left: 8px;
+        }
+
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .tabla {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #f0e3e8;
+            text-align: left;
+        }
+
+        th {
+            background: #f7dce5;
+            color: #754d60;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .devolver {
+            background: #d99bb2;
+            color: white;
+        }
+
+        .devuelto {
+            color: #426b3d;
+            font-weight: bold;
+        }
+
+        .activo {
+            color: #a34c5d;
+            font-weight: bold;
+        }
+
+        .mensajes {
+            padding: 12px;
+            background: #fff0c9;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .sin-prestamos {
+            text-align: center;
+            padding: 25px;
+            color: #806d76;
+        }
+
+        form {
+            margin: 0;
+        }
+
+        @media(max-width: 750px) {
+            body {
+                padding: 15px;
+            }
+
+            .acciones a {
+                margin: 5px 5px 5px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>Control de préstamos</h1>
+
+    <p class="descripcion">
+        Consulta los libros prestados, revisa las fechas límite y registra las devoluciones.
+    </p>
+
+    <div class="acciones">
+        <a class="volver" href="{% url 'lista_libros' %}">
+            Volver al catálogo
+        </a>
+
+        <a class="agregar" href="{% url 'agregar_prestamo' %}">
+            + Registrar préstamo
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for mensaje in messages %}
+            <div class="mensajes">{{ mensaje }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Alumno</th>
+                    <th>Matrícula</th>
+                    <th>Libro</th>
+                    <th>Préstamo</th>
+                    <th>Fecha límite</th>
+                    <th>Devolución</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for prestamo in prestamos %}
+                    <tr>
+                        <td>
+                            {% if prestamo.alumno %}
+                                {{ prestamo.alumno.nombre }}
+                            {% else %}
+                                Alumno sin asociar
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if prestamo.alumno %}
+                                {{ prestamo.alumno.matricula }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if prestamo.libro %}
+                                {{ prestamo.libro.titulo }}
+                            {% else %}
+                                Libro no disponible
+                            {% endif %}
+                        </td>
+
+                        <td>{{ prestamo.fecha_prestamo|date:"d/m/Y" }}</td>
+
+                        <td>{{ prestamo.fecha_limite|date:"d/m/Y" }}</td>
+
+                        <td>
+                            {% if prestamo.fecha_devolucion %}
+                                {{ prestamo.fecha_devolucion|date:"d/m/Y" }}
+                            {% else %}
+                                Pendiente
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if prestamo.fecha_devolucion %}
+                                <span class="devuelto">Devuelto</span>
+                            {% else %}
+                                <span class="activo">Pendiente</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if not prestamo.fecha_devolucion %}
+                                <form
+                                    method="post"
+                                    action="{% url 'devolver_prestamo' prestamo.pk %}"
+                                    onsubmit="return confirm('¿Confirmas que el libro fue devuelto?');"
+                                >
+                                    {% csrf_token %}
+
+                                    <button class="devolver" type="submit">
+                                        Registrar devolución
+                                    </button>
+                                </form>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="sin-prestamos">
+                            Todavía no hay préstamos registrados.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>

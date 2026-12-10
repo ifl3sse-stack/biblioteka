@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Iniciar sesión - Biblioteca</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #e8edf5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            width: 300px;
+            text-align: center;
+            box-shadow: 0 4px 15px #aaa;
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        button {
+            background: #344b70;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login">
+
+        <h1>Biblioteca</h1>
+        <p>Inicia sesión para continuar</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <p>Usuario</p>
+            {{ form.username }}
+
+            <p>Contraseña</p>
+            {{ form.password }}
+
+            {% if form.errors %}
+                <p style="color:red;">
+                    Usuario o contraseña incorrectos.
+                </p>
+            {% endif %}
+
+            <button type="submit">Iniciar sesión</button>
+        </form>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumnos - Biblioteca</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            padding: 25px;
+            color: #333;
+        }
+
+        .contenedor {
+            max-width: 1050px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+        }
+
+        h1 {
+            color: #52675b;
+        }
+
+        a, button {
+            background: #52675b;
+            color: white;
+            padding: 9px 13px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        button {
+            background: #9b5555;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .alumno {
+            border-bottom: 1px solid #e5e5e5;
+            padding: 18px 0;
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+        }
+
+        .foto {
+            width: 105px;
+            height: 105px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e9eee9;
+            flex-shrink: 0;
+        }
+
+        .foto-vacia {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #52675b;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .datos {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .datos h3 {
+            margin-top: 0;
+            color: #52675b;
+        }
+
+        .datos p {
+            margin: 7px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .mensaje {
+            background: #e5eee6;
+            padding: 12px;
+            border-radius: 7px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .contenedor {
+                padding: 16px;
+            }
+
+            .alumno {
+                gap: 12px;
+            }
+
+            .foto {
+                width: 75px;
+                height: 75px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>Alumnos de la biblioteca</h1>
+
+    <p>Bienvenido, {{ request.user.username }}</p>
+
+    {% if messages %}
+        {% for mensaje in messages %}
+            <p class="mensaje">{{ mensaje }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <div class="acciones">
+        <a href="{% url 'registrar_usuario' %}">
+            + Registrar alumno
+        </a>
+
+        <a href="{% url 'lista_libros' %}">
+            Volver a libros
+        </a>
+    </div>
+
+    <h2>Lista de alumnos</h2>
+
+    {% for usuario in usuarios %}
+
+        <div class="alumno">
+
+            {% if usuario.perfil_foto.foto %}
+
+                <img
+                    class="foto"
+                    src="{{ usuario.perfil_foto.foto.url }}"
+                    alt="Foto de {{ usuario.nombre }}"
+                >
+
+            {% else %}
+
+                <div class="foto foto-vacia">
+                    {{ usuario.nombre|first|upper }}
+                </div>
+
+            {% endif %}
+
+            <div class="datos">
+
+                <h3>
+                    {{ usuario.nombre }}
+                    {{ usuario.primer_apellido }}
+                    {{ usuario.segundo_apellido }}
+                </h3>
+
+                <p>
+                    <b>ID:</b> {{ usuario.id_usuario }}
+                </p>
+
+                <p>
+                    <b>Clave de alumno:</b> {{ usuario.clave_usuario }}
+                </p>
+
+                <p>
+                    <b>Correo:</b>
+                    {{ usuario.correo|default:"No registrado" }}
+                </p>
+
+                <p>
+                    <b>Dirección:</b> {{ usuario.direccion }}
+                </p>
+
+                <p>
+                    <b>Municipio:</b> {{ usuario.municipio }}
+                </p>
+
+                <p>
+                    <b>Estado:</b> {{ usuario.entidad_federativa }}
+                </p>
+
+                <p>
+                    <b>Estado de cuenta:</b> {{ usuario.estado }}
+                </p>
+
+                <p>
+                    <b>Fecha de registro:</b>
+                    {{ usuario.fecha_alta|default:"No registrada" }}
+                </p>
+
+                <div class="acciones">
+
+                    <a href="{% url 'editar_usuario' usuario.pk %}">
+                        Editar
+                    </a>
+
+                    <form
+                        method="POST"
+                        action="{% url 'eliminar_usuario' usuario.pk %}"
+                    >
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            onclick="return confirm('¿Deseas desactivar este alumno?')"
+                        >
+                            Desactivar
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <p>No hay alumnos registrados.</p>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

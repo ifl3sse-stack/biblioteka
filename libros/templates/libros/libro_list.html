@@ -1,0 +1,351 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Biblioteca</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #fffaf5;
+            color: #493c43;
+        }
+
+        header {
+            background: #f7dce5;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #754d60;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        a, button {
+            text-decoration: none;
+            border: none;
+            border-radius: 9px;
+            padding: 10px 15px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .boton {
+            background: #f1c75b;
+            color: #493c43;
+        }
+
+        .boton-rosa {
+            background: #d99bb2;
+            color: white;
+        }
+
+        .boton-claro {
+            background: white;
+            color: #754d60;
+        }
+
+        main {
+            max-width: 1250px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .bienvenida {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .bienvenida h2 {
+            margin-bottom: 5px;
+            color: #754d60;
+        }
+
+        .mensajes {
+            padding: 12px;
+            border-radius: 9px;
+            background: #fff0c9;
+            margin-bottom: 15px;
+        }
+
+        .libros {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        .libro {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px #00000012;
+            border: 1px solid #f1e4e8;
+        }
+
+        .portada {
+            height: 245px;
+            background: #f8eaf0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .portada img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .sin-portada {
+            color: #a47b8d;
+            font-size: 14px;
+        }
+
+        .contenido {
+            padding: 17px;
+        }
+
+        .contenido h3 {
+            margin: 0 0 8px;
+            color: #754d60;
+        }
+
+        .contenido p {
+            margin: 6px 0;
+            font-size: 14px;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 9px;
+            background: #e4f2df;
+            color: #426b3d;
+        }
+
+        .no-disponible {
+            background: #ffe4e4;
+            color: #9a4b4b;
+        }
+
+        .botones-libro {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .botones-libro a {
+            flex: 1;
+            text-align: center;
+        }
+
+        .eliminar {
+            background: #f6e0e3;
+            color: #9c4d61;
+        }
+
+        .vacio {
+            text-align: center;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+        }
+
+        footer {
+            text-align: center;
+            color: #967b88;
+            padding: 25px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                align-items: flex-start;
+            }
+
+            .acciones {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        {% if logo %}
+            <img src="{{ logo }}" alt="Logo"
+                 style="max-height:55px; max-width:150px;">
+        {% endif %}
+        <h1>Biblioteka fliik</h1>
+    </div>
+
+    <div class="acciones">
+        <a class="boton" href="{% url 'registrar_libro' %}">
+            + Agregar libro
+        </a>
+
+        <a class="boton-rosa" href="{% url 'agregar_prestamo' %}">
+            + Agregar préstamo
+        </a>
+
+        <a class="boton-claro" href="{% url 'lista_categorias' %}">
+            Categorías
+        </a>
+
+        <a class="boton-claro" href="{% url 'lista_usuarios' %}">
+            Alumnos
+        </a>
+
+        <a class="boton-claro" href="{% url 'lista_prestamos' %}">
+            Ver préstamos
+        </a>
+
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="boton-claro" type="submit">
+                Cerrar sesión
+            </button>
+        </form>
+    </div>
+</header>
+
+<main>
+
+    {% if messages %}
+        {% for mensaje in messages %}
+            <div class="mensajes">{{ mensaje }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="bienvenida">
+        <div>
+            <h2>Catálogo de libros</h2>
+            <p>Consulta y administra los libros de la biblioteca.</p>
+        </div>
+
+        <strong>{{ libros|length }} libros registrados</strong>
+    </div>
+
+    {% if libros %}
+        <div class="libros">
+
+            {% for libro in libros %}
+                <article class="libro">
+
+                    <div class="portada">
+                        {% if libro.portada %}
+                            <img src="{{ libro.portada.url }}"
+                                 alt="Portada de {{ libro.titulo }}">
+                        {% else %}
+                            <span class="sin-portada">Sin portada</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="contenido">
+
+                        <h3>{{ libro.titulo }}</h3>
+
+                        <p><strong>Autor:</strong> {{ libro.autor }}</p>
+
+                        <p><strong>Código:</strong> {{ libro.codigo }}</p>
+
+                        <p>
+                            <strong>Categoría:</strong>
+                            {% if libro.categoria_actual %}
+                                {{ libro.categoria_actual.categoria }}
+                            {% else %}
+                                Sin categoría
+                            {% endif %}
+                        </p>
+
+                        <p>
+                            <strong>Editorial:</strong>
+                            {{ libro.editorial|default:"No especificada" }}
+                        </p>
+
+                        <p>
+                            <strong>Año:</strong>
+                            {{ libro.anio_publicacion|default:"No especificado" }}
+                        </p>
+
+                        {% if libro.disponible %}
+                            <span class="estado">Disponible</span>
+                        {% else %}
+                            <span class="estado no-disponible">Prestado</span>
+                        {% endif %}
+
+                        <div class="botones-libro">
+                            <a class="boton-rosa"
+                               href="{% url 'editar_libro' libro.pk %}">
+                                Editar
+                            </a>
+                        </div>
+
+                        <form method="post"
+                              action="{% url 'eliminar_libro' libro.pk %}"
+                              onsubmit="return confirm('¿Seguro que quieres eliminar este libro del catálogo?');"
+                              style="margin-top:8px;">
+
+                            {% csrf_token %}
+
+                            <button class="eliminar" type="submit"
+                                    style="width:100%;">
+                                Eliminar
+                            </button>
+                        </form>
+
+                        <p style="font-size:11px; color:#a18c96; margin-top:12px;">
+                            Alta: {{ libro.fecha_alta|default:"Sin registro" }}<br>
+                            Última edición: {{ libro.fecha_edicion|default:"Sin ediciones" }}
+                        </p>
+
+                    </div>
+                </article>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+        <div class="vacio">
+            <h3>Aún no hay libros registrados</h3>
+            <p>Agrega el primer libro para comenzar.</p>
+
+            <a class="boton" href="{% url 'registrar_libro' %}">
+                Agregar libro
+            </a>
+        </div>
+    {% endif %}
+
+</main>
+
+<footer>Biblioteca · Catálogo digital</footer>
+
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% if editar %}
+            Editar alumno
+        {% else %}
+            Registrar alumno
+        {% endif %}
+    </title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            padding: 25px;
+        }
+
+        .contenedor {
+            background: white;
+            max-width: 600px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #52675b;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 7px 0 15px;
+            box-sizing: border-box;
+        }
+
+        button, a {
+            background: #52675b;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .errorlist {
+            color: #c0392b;
+        }
+
+        .foto-actual {
+            width: 115px;
+            height: 115px;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
+            margin: 10px 0 18px;
+        }
+
+        .ayuda {
+            color: #666;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>
+        {% if editar %}
+            Editar alumno
+        {% else %}
+            Registrar alumno
+        {% endif %}
+    </h1>
+
+    {% if editar and usuario.perfil_foto.foto %}
+
+        <p>Foto actual:</p>
+
+        <img
+            class="foto-actual"
+            src="{{ usuario.perfil_foto.foto.url }}"
+            alt="Foto actual del alumno"
+        >
+
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {{ formulario.as_p }}
+
+        <p class="ayuda">
+            La foto es opcional. Formatos: JPG, PNG o WEBP.
+            Máximo 5 MB.
+        </p>
+
+        <button type="submit">
+            Guardar alumno
+        </button>
+
+        <a href="{% url 'lista_usuarios' %}">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

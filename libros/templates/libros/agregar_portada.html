@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Agregar portada</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2f7;
+            padding: 30px;
+        }
+
+        .contenedor {
+            background: white;
+            max-width: 500px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #60d26f;
+        }
+
+        img {
+            width: 150px;
+            border-radius: 8px;
+            margin: 15px;
+        }
+
+        input {
+            margin: 15px;
+        }
+
+        button, a {
+            background: #68bf7f;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>Agregar portada</h1>
+
+    <h2>{{ libro.titulo }}</h2>
+
+    {% if libro.portada %}
+        <p>Portada actual:</p>
+        <img src="{{ libro.portada.url }}" alt="Portada del libro">
+    {% else %}
+        <p>Este libro todavía no tiene portada.</p>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <p>Selecciona una imagen:</p>
+
+        <input type="file" name="portada" accept="image/*" required>
+
+        <br><br>
+
+        <button type="submit">Guardar portada</button>
+
+    </form>
+
+    <br><br>
+
+    <a href="{% url 'lista_libros' %}">
+        Volver a la biblioteca
+    </a>
+
+</div>
+
+</body>
+</html>

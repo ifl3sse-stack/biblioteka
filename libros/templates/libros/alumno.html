@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Biblioteca - Alumnos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #fffaf5;
+            color: #493c43;
+        }
+
+        header {
+            background: #f7dce5;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        h1, h2, h3 { color: #754d60; }
+
+        main {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .boton {
+            border: none;
+            padding: 11px 15px;
+            border-radius: 9px;
+            background: #f1c75b;
+            color: #493c43;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .boton-rosa {
+            background: #d99bb2;
+            color: white;
+        }
+
+        .mensajes {
+            padding: 12px;
+            border-radius: 9px;
+            background: #fff0c9;
+            margin-bottom: 15px;
+        }
+
+        .resumen {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        .selector {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        select {
+            padding: 10px;
+            border: 1px solid #e2cbd4;
+            border-radius: 8px;
+            margin: 8px;
+            max-width: 100%;
+        }
+
+        .libros {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 20px;
+        }
+
+        .libro {
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        .portada {
+            height: 230px;
+            background: #f8eaf0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .portada img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .contenido { padding: 16px; }
+
+        .contenido p { font-size: 14px; }
+
+        .prestamo {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .disponible {
+            color: #426b3d;
+            font-weight: bold;
+        }
+
+        .ocupado {
+            color: #a34c5d;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>Biblioteca</h1>
+
+        {% if alumno %}
+            <p>Hola, {{ alumno.nombre }}</p>
+            {% if alumno.matricula %}
+                <p>Matrícula: {{ alumno.matricula }}</p>
+            {% endif %}
+        {% else %}
+            <p>Vista previa de alumno</p>
+        {% endif %}
+    </div>
+
+    <div>
+        {% if vista_previa %}
+            <form method="post" action="{% url 'cambiar_vista' %}" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="vista" value="admin">
+                <button class="boton boton-rosa" type="submit">
+                    Volver a administrador
+                </button>
+            </form>
+        {% endif %}
+
+        <form method="post" action="{% url 'logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button class="boton" type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+</header>
+
+<main>
+
+    {% if messages %}
+        {% for mensaje in messages %}
+            <div class="mensajes">{{ mensaje }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if vista_previa %}
+        <section class="selector">
+            <h2>Vista previa del alumno</h2>
+            <p>Selecciona un alumno registrado para probar las solicitudes de préstamo.</p>
+
+            <form method="get" action="{% url 'vista_alumno' %}">
+                <select name="alumno_id" required>
+                    <option value="">Selecciona un alumno</option>
+
+                    {% for opcion in alumnos_disponibles %}
+                        <option
+                            value="{{ opcion.id_alumno }}"
+                            {% if alumno and alumno.id_alumno == opcion.id_alumno %}selected{% endif %}
+                        >
+                            {{ opcion.nombre }} - {{ opcion.matricula }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button class="boton boton-rosa" type="submit">
+                    Ver como alumno
+                </button>
+            </form>
+
+            {% if not alumnos_disponibles %}
+                <p>No hay alumnos con cuentas vinculadas. Registra un alumno primero.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <section class="resumen">
+        <h2>Mis préstamos</h2>
+
+        {% if alumno %}
+            <p>
+                Libros prestados actualmente:
+                <strong>{{ cantidad_prestamos }} de 3</strong>
+            </p>
+
+            <p>Cada préstamo tiene una duración de 18 días.</p>
+
+            {% for prestamo in prestamos %}
+                <div class="prestamo">
+                    <strong>{{ prestamo.libro.titulo }}</strong>
+                    <p>Fecha de préstamo: {{ prestamo.fecha_prestamo }}</p>
+                    <p>Fecha límite de devolución: {{ prestamo.fecha_limite }}</p>
+                </div>
+            {% empty %}
+                <p>No tienes libros prestados actualmente.</p>
+            {% endfor %}
+
+            {% if cantidad_prestamos >= 3 %}
+                <p class="ocupado">
+                    Ya tienes el máximo de 3 préstamos activos.
+                </p>
+            {% endif %}
+
+        {% else %}
+            <p>Selecciona un alumno para consultar sus préstamos.</p>
+        {% endif %}
+    </section>
+
+    <h2>Catálogo de libros</h2>
+    <p>Selecciona un libro disponible para solicitarlo.</p>
+
+    <div class="libros">
+        {% for libro in libros %}
+            <article class="libro">
+
+                <div class="portada">
+                    {% if libro.portada %}
+                        <img
+                            src="{{ libro.portada.url }}"
+                            alt="Portada de {{ libro.titulo }}"
+                        >
+                    {% else %}
+                        <span>Sin portada</span>
+                    {% endif %}
+                </div>
+
+                <div class="contenido">
+                    <h3>{{ libro.titulo }}</h3>
+
+                    <p><strong>Autor:</strong> {{ libro.autor }}</p>
+                    <p><strong>Código:</strong> {{ libro.codigo }}</p>
+
+                    {% if libro.disponible %}
+                        <p class="disponible">Disponible</p>
+
+                        {% if alumno %}
+                            {% if puede_pedir %}
+                                <form
+                                    method="post"
+                                    action="{% url 'solicitar_prestamo' libro.pk %}"
+                                >
+                                    {% csrf_token %}
+                                    <button
+                                        class="boton boton-rosa"
+                                        type="submit"
+                                    >
+                                        Solicitar préstamo
+                                    </button>
+                                </form>
+                            {% else %}
+                                <p class="ocupado">
+                                    Ya alcanzaste el máximo de 3 libros.
+                                </p>
+                            {% endif %}
+                        {% else %}
+                            <p>Selecciona un alumno para solicitar este libro.</p>
+                        {% endif %}
+
+                    {% else %}
+                        <p class="ocupado">No disponible</p>
+                    {% endif %}
+                </div>
+            </article>
+
+        {% empty %}
+            <p>No hay libros registrados.</p>
+        {% endfor %}
+    </div>
+
+</main>
+
+</body>
+</html>

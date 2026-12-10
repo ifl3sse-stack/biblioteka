@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Categorías</title>
+    <style>
+        body {
+            background: #fffaf5;
+            font-family: Arial;
+            padding: 25px;
+            color: #493c43;
+        }
+
+        .contenedor {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        h1 { color: #754d60; }
+
+        .categoria {
+            background: white;
+            padding: 16px;
+            border-radius: 10px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        a, button {
+            padding: 9px 13px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .rosa { background: #d99bb2; color: white; }
+        .amarillo { background: #f1c75b; color: #493c43; }
+        .eliminar { background: #f6e0e3; color: #9c4d61; }
+    </style>
+</head>
+
+<body>
+<div class="contenedor">
+    <h1>Categorías</h1>
+
+    <a class="amarillo" href="{% url 'lista_libros' %}">Volver</a>
+    <a class="rosa" href="{% url 'registrar_categoria' %}">Agregar categoría</a>
+
+    {% for categoria in categorias %}
+        <div class="categoria">
+            <div>
+                <strong>{{ categoria.categoria }}</strong>
+                <br>
+                <small>Alta: {{ categoria.fecha_alta|default:"Sin registro" }}</small>
+                <br>
+                <small>Edición: {{ categoria.fecha_edicion|default:"Sin ediciones" }}</small>
+            </div>
+
+            <div>
+                <a class="rosa" href="{% url 'editar_categoria' categoria.pk %}">Editar</a>
+
+                <form method="post"
+                      action="{% url 'eliminar_categoria' categoria.pk %}"
+                      style="display:inline;"
+                      onsubmit="return confirm('¿Eliminar esta categoría?');">
+                    {% csrf_token %}
+                    <button class="eliminar" type="submit">Eliminar</button>
+                </form>
+            </div>
+        </div>
+    {% empty %}
+        <p>No hay categorías registradas.</p>
+    {% endfor %}
+</div>
+</body>
+</html>

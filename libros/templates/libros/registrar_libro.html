@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if editar %}Editar libro{% else %}Registrar libro{% endif %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #fffaf5;
+            color: #493c43;
+        }
+
+        .formulario {
+            max-width: 650px;
+            margin: 20px auto;
+            padding: 28px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        h1 { color: #754d60; }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            margin-top: 6px;
+            border: 1px solid #e4cbd5;
+            border-radius: 8px;
+        }
+
+        button, a {
+            display: inline-block;
+            padding: 11px 16px;
+            border: none;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button {
+            background: #d99bb2;
+            color: white;
+        }
+
+        a {
+            background: #f1c75b;
+            color: #493c43;
+        }
+
+        .errorlist {
+            color: #b4425b;
+        }
+
+        .error {
+            color: #b4425b;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="formulario">
+    <h1>{% if editar %}Editar libro{% else %}Registrar libro{% endif %}</h1>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {{ formulario.non_field_errors }}
+
+        {% for campo in formulario %}
+            <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+            {{ campo }}
+            {% for error in campo.errors %}
+                <p class="error">{{ error }}</p>
+            {% endfor %}
+        {% endfor %}
+
+        <button type="submit">
+            {% if editar %}Guardar cambios{% else %}Registrar libro{% endif %}
+        </button>
+
+        <a href="{% url 'lista_libros' %}">Cancelar</a>
+    </form>
+</div>
+
+</body>
+</html>
