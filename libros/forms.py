@@ -29,6 +29,15 @@ class LibroForm(forms.Form):
         label='Autor'
     )
 
+    descripcion = forms.CharField(
+        required=False,
+        label='Descripción del libro',
+        widget=forms.Textarea(attrs={
+            'rows': 4,
+            'placeholder': 'Escribe una breve descripción del libro...'
+        })
+    )
+
     editorial = forms.CharField(
         max_length=100,
         required=False
@@ -77,6 +86,7 @@ class LibroForm(forms.Form):
                 'codigo',
                 'titulo',
                 'autor',
+                'descripcion',
                 'editorial',
                 'anio_publicacion',
                 'paginas',

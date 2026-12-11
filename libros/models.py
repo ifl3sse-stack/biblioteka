@@ -98,6 +98,7 @@ class Libro(models.Model):
     codigo = models.CharField(max_length=30, unique=True)
     titulo = models.CharField(max_length=150)
     autor = models.CharField(max_length=100)
+    descripcion = models.TextField(null=True, blank=True)
     genero = models.CharField(max_length=50, null=True, blank=True)
     editorial = models.CharField(max_length=100, null=True, blank=True)
     anio_publicacion = models.PositiveSmallIntegerField(null=True, blank=True)
