@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 {% load static %}
 <html lang="es">
@@ -24,7 +25,9 @@
             box-shadow: 0 4px 15px #00000010;
         }
 
-        h1 { color: #754d60; }
+        h1 {
+            color: #754d60;
+        }
 
         label {
             display: block;
@@ -32,12 +35,25 @@
             font-weight: bold;
         }
 
-        input, select {
+        input:not([type="checkbox"]), select, textarea {
+            box-sizing: border-box;
             width: 100%;
             padding: 11px;
             margin-top: 6px;
             border: 1px solid #e4cbd5;
             border-radius: 8px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        input[type="checkbox"] {
+            margin-top: 10px;
+            accent-color: #d99bb2;
         }
 
         button, a {
@@ -70,6 +86,7 @@
             font-size: 13px;
         }
     </style>
+
     <link rel="stylesheet" href="{% static 'libros/css/biblioteca.css' %}">
 </head>
 
@@ -86,6 +103,7 @@
         {% for campo in formulario %}
             <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
             {{ campo }}
+
             {% for error in campo.errors %}
                 <p class="error">{{ error }}</p>
             {% endfor %}

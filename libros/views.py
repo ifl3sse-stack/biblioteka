@@ -100,6 +100,7 @@ def registrar_libro(request):
                 codigo=datos['codigo'],
                 titulo=datos['titulo'],
                 autor=datos['autor'],
+                descripcion=datos.get('descripcion') or None,
                 editorial=datos.get('editorial'),
                 anio_publicacion=datos.get('anio_publicacion'),
                 paginas=datos.get('paginas'),
@@ -157,6 +158,7 @@ def editar_libro(request, pk):
             libro.codigo = datos['codigo']
             libro.titulo = datos['titulo']
             libro.autor = datos['autor']
+            libro.descripcion = datos.get('descripcion') or None
             libro.editorial = datos.get('editorial')
             libro.anio_publicacion = datos.get('anio_publicacion')
             libro.paginas = datos.get('paginas')
@@ -226,7 +228,7 @@ def editar_campo_libro(request, pk):
         valor = request.POST.get('valor')
 
         campos_permitidos = [
-            'codigo', 'titulo', 'autor', 'genero',
+            'codigo', 'titulo', 'autor', 'descripcion', 'genero',
             'editorial', 'anio_publicacion',
             'paginas', 'idioma', 'empastado'
         ]
