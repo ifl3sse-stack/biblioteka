@@ -30,3 +30,7 @@ staticfiles/
 # Respaldos y volcados de bases de datos
 *.sql
 *.dump
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]

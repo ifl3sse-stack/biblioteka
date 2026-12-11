@@ -40,6 +40,16 @@ INSTALLED_APPS = [
     "libros",
 ]
 
+# Cloudinary se activa solamente cuando están presentes las tres credenciales.
+CLOUDINARY_CONFIGURED = all([
+    os.getenv("CLOUDINARY_CLOUD_NAME"),
+    os.getenv("CLOUDINARY_API_KEY"),
+    os.getenv("CLOUDINARY_API_SECRET"),
+])
+
+if CLOUDINARY_CONFIGURED:
+    INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -125,6 +135,40 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# En producción y cuando haya credenciales locales, las imágenes se guardan
+# en Cloudinary. Los archivos estáticos siguen sirviéndose con Django/Vercel.
+if CLOUDINARY_CONFIGURED:
+    CLOUDINARY_STORAGE = {
+        "CLOUD_NAME": os.getenv("CLOUDINARY_CLOUD_NAME"),
+        "API_KEY": os.getenv("CLOUDINARY_API_KEY"),
+        "API_SECRET": os.getenv("CLOUDINARY_API_SECRET"),
+        "SECURE": True,
+    }
+    STORAGES = {
+        "default": {
+            "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
+else:
+    # En desarrollo sin Cloudinary se conservan los archivos en media/ local.
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
+
+    if EN_VERCEL:
+        raise ImproperlyConfigured(
+            "Faltan CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY y "
+            "CLOUDINARY_API_SECRET en las variables de entorno de Vercel."
+        )
 
 LOGIN_URL = "/login/"
 LOGIN_REDIRECT_URL = "/ejemplares/"
