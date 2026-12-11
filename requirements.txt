@@ -4,4 +4,4 @@ Pillow==13.0.0
 python-dotenv==1.2.4
 django-tidb~=5.2.0
 cloudinary==1.48.0
-django-cloudinary-storage==0.4.0
+django-cloudinary-storage @ git+https://github.com/klis87/django-cloudinary-storage.git@master
