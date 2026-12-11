@@ -1,7 +1,9 @@
 <!DOCTYPE html>
+{% load static %}
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Iniciar sesión - Biblioteca</title>
 
     <style>
@@ -39,9 +41,10 @@
             border-radius: 5px;
         }
     </style>
+    <link rel="stylesheet" href="{% static 'libros/css/biblioteca.css' %}">
 </head>
 
-<body>
+<body class="login-page">
 
     <div class="login">
 

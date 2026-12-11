@@ -46,6 +46,11 @@ class LibroForm(forms.Form):
         min_value=1
     )
 
+    empastado = forms.BooleanField(
+        required=False,
+        label='Empastado'
+    )
+
     idioma = forms.CharField(
         max_length=30,
         initial='Español'
@@ -75,6 +80,7 @@ class LibroForm(forms.Form):
                 'editorial',
                 'anio_publicacion',
                 'paginas',
+                'empastado',
                 'idioma'
             ]
 

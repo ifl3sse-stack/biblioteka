@@ -103,6 +103,7 @@ def registrar_libro(request):
                 editorial=datos.get('editorial'),
                 anio_publicacion=datos.get('anio_publicacion'),
                 paginas=datos.get('paginas'),
+                empastado=datos.get('empastado', False),
                 idioma=datos.get('idioma') or 'Español',
                 fecha_alta=hoy
             )
@@ -159,6 +160,7 @@ def editar_libro(request, pk):
             libro.editorial = datos.get('editorial')
             libro.anio_publicacion = datos.get('anio_publicacion')
             libro.paginas = datos.get('paginas')
+            libro.empastado = datos.get('empastado', False)
             libro.idioma = datos.get('idioma') or 'Español'
             libro.fecha_edicion = hoy
             libro.save()
@@ -226,11 +228,14 @@ def editar_campo_libro(request, pk):
         campos_permitidos = [
             'codigo', 'titulo', 'autor', 'genero',
             'editorial', 'anio_publicacion',
-            'paginas', 'idioma'
+            'paginas', 'idioma', 'empastado'
         ]
 
         if campo in campos_permitidos:
-            setattr(libro, campo, valor or None)
+            if campo == 'empastado':
+                libro.empastado = valor in ('1', 'true', 'on', 'si', 'sí')
+            else:
+                setattr(libro, campo, valor or None)
             libro.fecha_edicion = timezone.localdate()
             libro.save()
 

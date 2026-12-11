@@ -102,6 +102,7 @@ class Libro(models.Model):
     editorial = models.CharField(max_length=100, null=True, blank=True)
     anio_publicacion = models.PositiveSmallIntegerField(null=True, blank=True)
     paginas = models.IntegerField(null=True, blank=True)
+    empastado = models.BooleanField(default=False, db_column='empastado')
 
     idioma = models.CharField(
         max_length=30,
