@@ -1,12 +1,12 @@
 
 from datetime import timedelta
-import os
+from pathlib import Path
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.core.files.storage import FileSystemStorage
+from django.core.files.storage import default_storage
 from django.db import transaction, IntegrityError
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
@@ -62,21 +62,23 @@ def lista_libros(request):
             fecha_eliminacion__isnull=True
         ).first()
 
+    # El logo usa el mismo almacenamiento de medios que las portadas.
+    # En Vercel, default_storage apunta a Cloudinary; en desarrollo local,
+    # apunta a la carpeta MEDIA_ROOT.
     logo = None
-    carpeta_logo = os.path.join(
-        settings.MEDIA_ROOT,
-        'logo_biblioteca'
-    )
+    extensiones_logo = ('.jpg', '.jpeg', '.png', '.webp')
 
-    if os.path.isdir(carpeta_logo):
-        archivos = os.listdir(carpeta_logo)
-
-        if archivos:
-            logo = (
-                settings.MEDIA_URL
-                + 'logo_biblioteca/'
-                + archivos[0]
-            )
+    if getattr(settings, 'CLOUDINARY_CONFIGURED', False):
+        # El comando migrar_logo_cloudinary.py sube este public_id estable.
+        logo = default_storage.url(
+            'logo_biblioteca/logo_biblioteca.jpg'
+        )
+    else:
+        for extension in extensiones_logo:
+            nombre_logo = f'logo_biblioteca/logo_biblioteca{extension}'
+            if default_storage.exists(nombre_logo):
+                logo = default_storage.url(nombre_logo)
+                break
 
     return render(request, 'libros/libro_list.html', {
         'libros': libros,
@@ -552,26 +554,51 @@ def subir_logo(request):
     if request.method == 'POST':
         logo = request.FILES.get('logo')
 
-        if logo:
-            carpeta = os.path.join(
-                settings.MEDIA_ROOT,
-                'logo_biblioteca'
+        if not logo:
+            messages.error(request, 'No se recibió ninguna imagen.')
+            return redirect('lista_libros')
+
+        extension = Path(logo.name).suffix.lower()
+        extensiones_permitidas = {'.jpg', '.jpeg', '.png', '.webp'}
+        if extension not in extensiones_permitidas:
+            messages.error(
+                request,
+                'El logo debe ser JPG, JPEG, PNG o WEBP.'
+            )
+            return redirect('lista_libros')
+
+        if getattr(settings, 'CLOUDINARY_CONFIGURED', False):
+            # Usamos un public_id fijo para reemplazar el logo anterior
+            # y que el encabezado siempre pueda encontrarlo.
+            import cloudinary.uploader
+
+            cloudinary.uploader.upload(
+                logo,
+                public_id='media/logo_biblioteca/logo_biblioteca',
+                resource_type='image',
+                overwrite=True,
+                invalidate=True,
+                tags=['media', 'logo-biblioteca'],
+            )
+        else:
+            # En desarrollo local se guarda en MEDIA_ROOT.
+            nombre_archivo = (
+                f'logo_biblioteca/logo_biblioteca{extension}'
             )
 
-            os.makedirs(carpeta, exist_ok=True)
+            try:
+                _, archivos = default_storage.listdir('logo_biblioteca')
+            except FileNotFoundError:
+                archivos = []
 
-            for archivo in os.listdir(carpeta):
-                ruta = os.path.join(carpeta, archivo)
+            for archivo in archivos:
+                default_storage.delete(
+                    f'logo_biblioteca/{archivo}'
+                )
 
-                if os.path.isfile(ruta):
-                    os.remove(ruta)
+            default_storage.save(nombre_archivo, logo)
 
-            FileSystemStorage(location=carpeta).save(
-                logo.name,
-                logo
-            )
-
-            messages.success(request, 'Logo actualizado.')
+        messages.success(request, 'Logo actualizado.')
 
     return redirect('lista_libros')
 
