@@ -267,7 +267,7 @@ def registrar_categoria(request):
     else:
         formulario = CategoriaForm()
 
-    return render(request, 'libros/categoria_form.html', {
+    return render(request, 'libros/categorias_form.html', {
         'formulario': formulario,
         'editar': False
     })
@@ -299,7 +299,7 @@ def editar_categoria(request, pk):
     else:
         formulario = CategoriaForm(instance=categoria)
 
-    return render(request, 'libros/categoria_form.html', {
+    return render(request, 'libros/categorias_form.html', {
         'formulario': formulario,
         'editar': True,
         'categoria': categoria
